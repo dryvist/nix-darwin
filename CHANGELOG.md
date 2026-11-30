@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.36.2](https://github.com/dryvist/nix-darwin/compare/v4.36.1...v4.36.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **macbook-m4:** pin OpenWhispr to 1.11.0, the latest version nix-openwhispr ships ([#3382](https://github.com/dryvist/nix-darwin/issues/3382)) ([08202c5](https://github.com/dryvist/nix-darwin/commit/08202c5450aa66630414e69038c093f6138687dd))
+
 ## [4.36.1](https://github.com/dryvist/nix-darwin/compare/v4.36.0...v4.36.1) (2026-11-28)
 
 
