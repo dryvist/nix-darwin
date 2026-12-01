@@ -8,7 +8,7 @@ let
       # `uninstall` removes undeclared casks without running their zap stanzas.
       cleanup = "uninstall";
       enableWorkstationApps = false;
-      # The Ghostty terminal cask, and its Dock tile.
+      # The Ghostty terminal cask.
       ghostty = false;
       ai = {
         antigravityDesktop = false;

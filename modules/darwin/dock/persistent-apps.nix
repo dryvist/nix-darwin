@@ -43,7 +43,6 @@ let
 
   hmApps = "${homeDir}/Applications/Home Manager Apps";
   sheprdCask = "sheprd-labs/tap/sheprd";
-  herdrAppCask = "herdr-app";
 
   # Uses native Nix conditional expressions (`lib.optionals`) driven by
   # `hostConfig` capabilities to include GUI applications only on hosts where
@@ -58,9 +57,12 @@ let
     (app "/System/Applications/Calendar.app" system)
   ]
   ++ lib.optionals enableWorkstationApps [
-    # Communication (Slack before Teams)
+    # Communication (Slack, Messages, Zoom, Teams)
     (app "/Applications/Slack.app" { cask = "slack"; })
     (app "/System/Applications/Messages.app" system)
+    (app "/Applications/zoom.us.app" {
+      manual = "vendor download; not installed by this configuration";
+    })
     (app "/Applications/Microsoft Teams.app" { cask = "microsoft-teams"; })
   ]
   ++ [
@@ -85,11 +87,6 @@ let
       manual = "vendor download; no Homebrew cask or Mac App Store listing";
     })
     (app "/Applications/Omi.app" { mas = 6502156163; })
-    (app "/Applications/Granola.app" { cask = "granola"; })
-  ]
-  ++ lib.optionals hostConfig.homebrew.ghostty [
-    # Terminal
-    (app "/Applications/Ghostty.app" { cask = "ghostty"; })
   ]
   ++ [
     # Development & Editors
@@ -100,9 +97,6 @@ let
   ]
   ++ lib.optional (builtins.elem sheprdCask declared.casks) (
     app "/Applications/Sheprd.app" { cask = sheprdCask; }
-  )
-  ++ lib.optional (builtins.elem herdrAppCask declared.casks) (
-    app "/Applications/Herdr.app" { cask = herdrAppCask; }
   )
   ++ [
     # Orca is always present in the Dock.
@@ -115,11 +109,6 @@ let
     (app "${homeDir}/Applications/Gemini.app" {
       manual = "vendor download; the Homebrew gemini cask installs a different app bundle";
     })
-  ]
-  ++ lib.optionals hostConfig.homebrew.ai.codexDesktop [
-    (app "/Applications/Codex.app" { cask = "codex-app"; })
-  ]
-  ++ lib.optionals enableWorkstationApps [
 
     # Remote Desktop (positioned at the very end of app icons)
     (app "/Applications/Windows App.app" { mas = 1295203466; })
