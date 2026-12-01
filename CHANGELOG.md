@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.37.0](https://github.com/dryvist/nix-darwin/compare/v4.36.2...v4.37.0) (2026-12-01)
+
+
+### Features
+
+* **dock:** remove Granola, Ghostty, Herdr, and Codex tiles; add Zoom ([#3391](https://github.com/dryvist/nix-darwin/issues/3391)) ([9eaa49c](https://github.com/dryvist/nix-darwin/commit/9eaa49c2d2678636fee62b9895e2a126233b1fe8))
+
 ## [4.36.2](https://github.com/dryvist/nix-darwin/compare/v4.36.1...v4.36.2) (2026-11-29)
 
 
