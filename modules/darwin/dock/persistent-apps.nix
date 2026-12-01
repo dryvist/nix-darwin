@@ -86,7 +86,9 @@ let
     (app "/Applications/Foresight.app" {
       manual = "vendor download; no Homebrew cask or Mac App Store listing";
     })
-    (app "/Applications/Omi.app" { mas = 6502156163; })
+    (app "/Applications/Omi.app" {
+      manual = "vendor download (BasedHardware/omi macOS desktop app; supersedes MAS 6502156163)";
+    })
   ]
   ++ [
     # Development & Editors

@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.38.0](https://github.com/dryvist/nix-darwin/compare/v4.37.0...v4.38.0) (2026-12-01)
+
+
+### Features
+
+* **dock:** switch Omi from MAS iOS wrapper to native desktop app ([#3394](https://github.com/dryvist/nix-darwin/issues/3394)) ([e4e8cc0](https://github.com/dryvist/nix-darwin/commit/e4e8cc0905e4170f00a37eed224d0e9036078e8c))
+
 ## [4.37.0](https://github.com/dryvist/nix-darwin/compare/v4.36.2...v4.37.0) (2026-12-01)
 
 
