@@ -118,7 +118,9 @@ let
     "Monarch Money Tweaks" = 6753774259; # Personal finance enhancements
     "Windows App" = 1295203466; # Microsoft Remote Desktop / Windows 365 / AVD client
     "Screens 5: VNC Remote Desktop" = 1663047912; # Screens client for other Macs and PCs
-    "Omi - Smart Meeting Notes" = 6502156163; # AI meeting notes & memory assistant
+    # "Omi - Smart Meeting Notes" (6502156163) is intentionally omitted: MAS
+    # serves the older iOS/iPadOS wrapper, superseded by the native
+    # BasedHardware/omi macOS Desktop app installed in /Applications/Omi.app.
     # Microsoft 365 applications.
     "Microsoft Word" = 462054704;
     "Microsoft Excel" = 462058435;
