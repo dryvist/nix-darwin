@@ -1957,6 +1957,26 @@
         "type": "github"
       }
     },
+    "nix-apple-container": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795463830,
+        "narHash": "sha256-nkjfCEriGUherOrzseILQ3BqUmDNIn6j6Gna8zLmSn4=",
+        "owner": "halfwhey",
+        "repo": "nix-apple-container",
+        "rev": "0724b5d33ce570704d5435e080b71957827be1f4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "halfwhey",
+        "repo": "nix-apple-container",
+        "type": "github"
+      }
+    },
     "nix-claude-code": {
       "inputs": {
         "anthropic-agent-skills": "anthropic-agent-skills",
@@ -2547,6 +2567,7 @@
         "jpe-ai-voice": "jpe-ai-voice",
         "nix-ai": "nix-ai",
         "nix-ai-open-harness": "nix-ai-open-harness",
+        "nix-apple-container": "nix-apple-container",
         "nix-home": "nix-home",
         "nix-homebrew": "nix-homebrew",
         "nix-openwhispr": "nix-openwhispr",

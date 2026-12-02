@@ -1,7 +1,6 @@
 {
   # Each entry records why the configured Homebrew package is retained.
   exceptions.brews = {
-    container = "Homebrew tracks Apple container releases ahead of nixpkgs";
     antigravity-cli = "Homebrew is selected for timely CLI updates";
   };
   exceptions.casks = {

@@ -4,7 +4,8 @@
 # inference / batch server (`class = server`).
 #
 # Shared config lives in ../common/default.nix. This file adds the host-unique
-# bits: ComputerName, inference/power tuning, the llm-large gate, the CI runner.
+# bits: ComputerName, inference/power tuning, the llm-large gate; the CI runner
+# lives in ./gh-runner.nix.
 
 {
   config,
@@ -31,6 +32,7 @@ in
 {
   imports = [
     ../common/default.nix
+    ./gh-runner.nix
     ./nix-prebuild.nix
   ];
 
@@ -209,35 +211,6 @@ in
       clusterUpstreamPort = 11440;
       # Worker port declared by the local AI stack.
       apiUpstreamPort = llmApiUpstreamPort;
-    };
-
-    # ========================================================================
-    # GitHub Actions Runner (ephemeral, Apple container)
-    # ========================================================================
-    # Org-level runner for dryvist in a restricted runner group; jobs arrive by
-    # runner long-poll (no inbound exposure, no webhook endpoint) and every job
-    # executes in a fresh Linux VM. Entirely env-driven vendor image — no
-    # custom scripts; the PAT rides in the sops-rendered env file. (The native
-    # services.github-runners module is unusable here: it hard-asserts
-    # nix.enable, which Determinate Nix keeps false.)
-    github-runner-container = {
-      enable = true;
-      runnerName = hostConfig.hostName;
-      extraLabels = [
-        hostConfig.hostName
-        "apple-container"
-        "mlx"
-      ];
-      # Restricted org runner group scoped to selected repos (created in the
-      # dryvist org settings during bring-up; registration fails safe until then).
-      runnerGroup = "llm-runners";
-      user = userConfig.user.name;
-      # Generous caps: jobs are AI coding/review tasks that mostly wait on the
-      # local LLM endpoint; the VM reservation must still leave the wired-memory
-      # budget to MLX.
-      cpus = 6;
-      memory = "8g";
-      secretsFile = config.sops.templates."github-runner.env".path;
     };
 
     # ========================================================================
