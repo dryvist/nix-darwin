@@ -13,8 +13,8 @@ boot-time autostart with no login is an open, unimplemented upstream request;
 and there is a known unresolved bug where its networking silently breaks
 after a system restart. An arbiter that quietly stops being reachable after
 every reboot is worse than none — the failure is invisible until the moment
-it is needed. `modules/darwin/apps/apple-container-runtime.nix` documents the
-same per-user constraint for its own (different) use case.
+it is needed. The `nix-apple-container` runtime that the GitHub runner uses
+has the same per-user constraint for its own (different) use case.
 
 ## Networking mode: bridged, via a pre-started `socket_vmnet`
 

@@ -66,6 +66,27 @@
     };
   };
 
+  # Hermes agent config, written by upstream's module into hermesHome, which
+  # ./hermes.nix mounts into the Hermes container. Gateway and backend stay
+  # off, so the module adds no launchd agent; the container runs the gateway.
+  # The provider's endpoint and key are environment variables. No environment
+  # is declared here, so the module writes no .env.
+  services.hermes-agent = {
+    enable = true;
+    workingDirectory = "${config.home.homeDirectory}/hermes-workspace";
+    settings = {
+      providers.llm-large = {
+        api = "\${env:LLM_LARGE_API_URL}";
+        key_env = "LLM_LARGE_BEARER_TOKEN";
+        transport = "chat_completions";
+      };
+      model = {
+        provider = "custom:llm-large";
+        default = config.programs.mlx.roleMap.models.qwen38-27b.id;
+      };
+    };
+  };
+
   # Model cache uses the module default (/Volumes/HuggingFace) — identical to the
   # workstation, so no host override. The volume is created by nix-darwin
   # apfs-volumes; the CLI (HF_HOME) and this server share the one path.

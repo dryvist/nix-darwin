@@ -40,6 +40,10 @@ in
   services = {
     # SSH/Remote Login — macOS Remote Login via launchd (Settings > General > Sharing).
     openssh.enable = true;
+    # Apple `container` CLI, Linux kernel and runtime from nix-apple-container.
+    # It owns the runtime: a container not declared under
+    # services.containerization.containers is removed at activation.
+    containerization.enable = true;
   };
 
   # Screen Sharing (VNC) — off by default (network attack surface with no

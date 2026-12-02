@@ -13,10 +13,7 @@ let
   inherit (hostConfig) homebrew;
 
   # Packages needed by every host.
-  baseBrews = [
-    # Apple container runtime for the GitHub Actions runner VM.
-    "container"
-  ];
+  baseBrews = [ ];
 
   # AI package identities and package types come from nix-ai. This module only
   # passes the host's single default-off capability set.
