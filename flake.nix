@@ -142,6 +142,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Hermes agent. Its Home Manager module writes the agent's config.yaml;
+    # hosts/mac-studio/hermes.nix runs upstream's image at this same tag, read
+    # from flake.lock. nixpkgs is not followed: upstream builds against its own
+    # pinned nixpkgs.
+    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.5";
+
     # Renovate tracks these pinned tap sources through the flake lock.
     anomalyco-tap = {
       url = "github:anomalyco/homebrew-tap";
@@ -342,6 +348,9 @@
                 ++ lib.optionals (label == "macbook-m4") [
                   nix-ai-open-harness.homeManagerModules.default
                   nix-openwhispr.homeManagerModules.default
+                ]
+                ++ lib.optionals (label == "mac-studio") [
+                  inputs.hermes-agent.homeManagerModules.default
                 ];
               };
             }
