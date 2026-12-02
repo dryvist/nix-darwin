@@ -69,19 +69,19 @@
   # Hermes agent config, written by upstream's module into hermesHome, which
   # ./hermes.nix mounts into the Hermes container. Gateway and backend stay
   # off, so the module adds no launchd agent; the container runs the gateway.
-  # Models come from this host's llm-gate. Its bearer lives in hermesHome/.env,
-  # which the module leaves alone because no environment is declared here.
+  # Hermes reads the model endpoint and its bearer from hermesHome/.env; the
+  # module leaves that file alone because no environment is declared here.
   services.hermes-agent = {
     enable = true;
     workingDirectory = "${config.home.homeDirectory}/hermes-workspace";
     settings = {
-      providers.llm-gate = {
-        api = "https://${lib.head osConfig.programs.llm-gate.extraHostnames}/v1";
+      providers.llm-large = {
+        api = "\${env:LLM_LARGE_API_URL}";
         key_env = "LLM_LARGE_BEARER_TOKEN";
         transport = "chat_completions";
       };
       model = {
-        provider = "custom:llm-gate";
+        provider = "custom:llm-large";
         default = config.programs.mlx.roleMap.models.qwen38-27b.id;
       };
     };
