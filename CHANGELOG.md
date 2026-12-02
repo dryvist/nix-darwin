@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.39.1](https://github.com/dryvist/nix-darwin/compare/v4.39.0...v4.39.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **firewall:** keep the application firewall off on disabled hosts ([#3402](https://github.com/dryvist/nix-darwin/issues/3402)) ([c845517](https://github.com/dryvist/nix-darwin/commit/c845517a143c6b17dc3fd3d9f93e5954f57dcf54))
+
 ## [4.39.0](https://github.com/dryvist/nix-darwin/compare/v4.38.0...v4.39.0) (2026-12-02)
 
 
