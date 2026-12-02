@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.39.2](https://github.com/dryvist/nix-darwin/compare/v4.39.1...v4.39.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **macmon:** build the v0.12.1 source the overlay names ([#3405](https://github.com/dryvist/nix-darwin/issues/3405)) ([0d53317](https://github.com/dryvist/nix-darwin/commit/0d53317d6a70c437ee7b9537ac87f850b7f160ef))
+
 ## [4.39.1](https://github.com/dryvist/nix-darwin/compare/v4.39.0...v4.39.1) (2026-12-02)
 
 
