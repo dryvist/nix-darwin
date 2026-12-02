@@ -1,0 +1,43 @@
+# GitHub Actions runner in an Apple container: one Linux VM per job.
+#
+# The image registers with the token from --env-file, runs one job
+# (EPHEMERAL), deregisters and exits. The container's launchd job then starts
+# the next VM. UNSET_CONFIG_VARS clears the token from the environment before
+# workflow code runs. services.github-runners is not used because it asserts
+# nix.enable, which Determinate Nix keeps false.
+
+{
+  config,
+  hostConfig,
+  lib,
+  ...
+}:
+
+{
+  services.containerization.containers.gh-runner = {
+    image = "docker.io/myoung34/github-runner:ubuntu-noble";
+    autoStart = true;
+    env = {
+      RUNNER_SCOPE = "org";
+      ORG_NAME = "dryvist";
+      RUNNER_NAME = hostConfig.hostName;
+      LABELS = lib.concatStringsSep "," [
+        hostConfig.hostName
+        "apple-container"
+        "mlx"
+      ];
+      RUNNER_GROUP = "llm-runners";
+      EPHEMERAL = "true";
+      DISABLE_AUTO_UPDATE = "true";
+      UNSET_CONFIG_VARS = "true";
+    };
+    extraArgs = [
+      "--cpus"
+      "6"
+      "--memory"
+      "8g"
+      "--env-file"
+      config.sops.templates."github-runner.env".path
+    ];
+  };
+}

@@ -4,7 +4,8 @@
 # inference / batch server (`class = server`).
 #
 # Shared config lives in ../common/default.nix. This file adds the host-unique
-# bits: ComputerName, inference/power tuning, the llm-large gate, the CI runner.
+# bits: ComputerName, inference/power tuning, the llm-large gate; the CI runner
+# lives in ./gh-runner.nix.
 
 {
   config,
@@ -31,6 +32,7 @@ in
 {
   imports = [
     ../common/default.nix
+    ./gh-runner.nix
     ./nix-prebuild.nix
   ];
 
@@ -221,51 +223,6 @@ in
       enable = true;
       runnerCount = 2;
     };
-  };
-
-  # ==========================================================================
-  # GitHub Actions Runner (ephemeral, Apple container)
-  # ==========================================================================
-  # Org-level runner for dryvist in a restricted runner group; jobs arrive by
-  # runner long-poll (no inbound exposure, no webhook endpoint) and every job
-  # executes in a fresh Linux VM. The vendor image is entirely env-driven: it
-  # exchanges the PAT for a registration token, runs one job (EPHEMERAL),
-  # deregisters and exits, and the nix-apple-container launchd job starts the
-  # next VM. The PAT arrives via --env-file from the sops-rendered
-  # github-runner.env (never in the plist or process args), and
-  # UNSET_CONFIG_VARS scrubs it from the environment before any workflow code
-  # runs. (The native services.github-runners module is unusable here: it
-  # hard-asserts nix.enable, which Determinate Nix keeps false.)
-  services.containerization.containers.gh-runner = {
-    image = "docker.io/myoung34/github-runner:ubuntu-noble";
-    autoStart = true;
-    env = {
-      RUNNER_SCOPE = "org";
-      ORG_NAME = "dryvist";
-      RUNNER_NAME = hostConfig.hostName;
-      LABELS = lib.concatStringsSep "," [
-        hostConfig.hostName
-        "apple-container"
-        "mlx"
-      ];
-      # Restricted org runner group scoped to selected repos (created in the
-      # dryvist org settings during bring-up; registration fails safe until then).
-      RUNNER_GROUP = "llm-runners";
-      EPHEMERAL = "true";
-      DISABLE_AUTO_UPDATE = "true";
-      UNSET_CONFIG_VARS = "true";
-    };
-    # Generous caps: jobs are AI coding/review tasks that mostly wait on the
-    # local LLM endpoint; the VM reservation must still leave the wired-memory
-    # budget to MLX.
-    extraArgs = [
-      "--cpus"
-      "6"
-      "--memory"
-      "8g"
-      "--env-file"
-      config.sops.templates."github-runner.env".path
-    ];
   };
 
   # The serving gate runs last: a rebuild bounces dev.mlx-model-server, and this
