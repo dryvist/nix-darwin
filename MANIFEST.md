@@ -176,7 +176,6 @@ Source: `modules/darwin/homebrew.nix`
 
 | Package | Description |
 | --- | --- |
-| container | Apple container CLI/runtime for Linux containers on Apple Silicon |
 | mas | Mac App Store command-line utility for managing App Store apps |
 | node@22 | Versioned Node.js 22 runtime |
 | whisperkit-cli | Swift native on-device speech recognition (Apple Silicon) |
@@ -231,7 +230,8 @@ Managed by nix-darwin modules but installed externally (not via nixpkgs or Homeb
 | --- | --- | --- |
 | Cribl Edge | `modules/darwin/apps/cribl-edge.nix` | Log collection agent (installed via .pkg, Nix manages LaunchDaemon + ACLs) |
 | llm-gate (Caddy) | `modules/darwin/llm-gate.nix` | API-only TLS + bearer gate for the LLM API (llm-large tier) on server hosts; sops-rendered Caddyfile |
-| GitHub Actions Runner | `modules/darwin/apps/github-runner-container.nix` | Ephemeral org runner in an Apple `container` VM; env-driven image, PAT via sops |
+| Apple container runtime | `nix-apple-container` flake input (`services.containerization`) | Apple `container` CLI, Linux kernel and runtime; one launchd job per declared container |
+| GitHub Actions Runner | `hosts/mac-studio/default.nix` (`services.containerization.containers.gh-runner`) | Ephemeral org runner in an Apple `container` VM; env-driven image, PAT via sops |
 | macOS VM GitHub Actions Runner | `modules/darwin/apps/macos-vm-runner.nix` | Ephemeral org runner per job in a Tart macOS VM (khoi/sand); root-only App key |
 
 ---

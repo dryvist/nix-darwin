@@ -12,12 +12,10 @@ _:
     ./agent-log-rotation.nix
     ./ai-cli-log-shipping.nix
     ./apfs-volumes.nix
-    ./apple-container-runtime.nix
     ./auto-update-prevention.nix
     ./claude-continuity.nix
     ./corosync-qnetd-arbiter.nix
     ./cribl-edge.nix
-    ./github-runner-container.nix
     ./macos-vm-runner.nix
     ./offbox-sync.nix
     ./openbao-run.nix

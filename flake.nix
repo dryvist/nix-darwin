@@ -135,6 +135,13 @@
     # master commit desynchronizes the two and breaks every `brew` invocation.
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
+    # Apple `container` runtime, kernel and per-container launchd jobs. Tracks
+    # the default branch: its release tags predate container 1.x.
+    nix-apple-container = {
+      url = "github:halfwhey/nix-apple-container";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Renovate tracks these pinned tap sources through the flake lock.
     anomalyco-tap = {
       url = "github:anomalyco/homebrew-tap";
@@ -170,6 +177,7 @@
       sops-nix,
       comin,
       nix-homebrew,
+      nix-apple-container,
       anomalyco-tap,
       anthropics-tap,
       homebrew-core,
@@ -289,6 +297,7 @@
 
             # Legacy SOPS bridge while remaining consumers move to OpenBao.
             sops-nix.darwinModules.sops
+            nix-apple-container.darwinModules.default
 
             # GitOps daemon; private host config supplies the deployment remote.
             comin.darwinModules.comin

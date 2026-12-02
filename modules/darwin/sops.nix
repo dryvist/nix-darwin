@@ -27,7 +27,8 @@ let
   userConfig = import ../../lib/user-config.nix;
   # The GitHub runner agent runs as the login user (Apple `container` is
   # per-user), so its PAT env-file must be readable by that user — consumed
-  # via `container run --env-file` (modules/darwin/apps/github-runner-container.nix).
+  # via `container run --env-file` (services.containerization.containers.gh-runner
+  # in hosts/mac-studio/default.nix).
   userOnly = {
     owner = userConfig.user.name;
     group = "staff";

@@ -212,35 +212,6 @@ in
     };
 
     # ========================================================================
-    # GitHub Actions Runner (ephemeral, Apple container)
-    # ========================================================================
-    # Org-level runner for dryvist in a restricted runner group; jobs arrive by
-    # runner long-poll (no inbound exposure, no webhook endpoint) and every job
-    # executes in a fresh Linux VM. Entirely env-driven vendor image — no
-    # custom scripts; the PAT rides in the sops-rendered env file. (The native
-    # services.github-runners module is unusable here: it hard-asserts
-    # nix.enable, which Determinate Nix keeps false.)
-    github-runner-container = {
-      enable = true;
-      runnerName = hostConfig.hostName;
-      extraLabels = [
-        hostConfig.hostName
-        "apple-container"
-        "mlx"
-      ];
-      # Restricted org runner group scoped to selected repos (created in the
-      # dryvist org settings during bring-up; registration fails safe until then).
-      runnerGroup = "llm-runners";
-      user = userConfig.user.name;
-      # Generous caps: jobs are AI coding/review tasks that mostly wait on the
-      # local LLM endpoint; the VM reservation must still leave the wired-memory
-      # budget to MLX.
-      cpus = 6;
-      memory = "8g";
-      secretsFile = config.sops.templates."github-runner.env".path;
-    };
-
-    # ========================================================================
     # macOS VM GitHub Actions Runner (ephemeral Tart VM per job)
     # ========================================================================
     # Defaults (4 vCPU, 8 GB, Tahoe base image, labels tart and nix-darwin) live
@@ -250,6 +221,51 @@ in
       enable = true;
       runnerCount = 2;
     };
+  };
+
+  # ==========================================================================
+  # GitHub Actions Runner (ephemeral, Apple container)
+  # ==========================================================================
+  # Org-level runner for dryvist in a restricted runner group; jobs arrive by
+  # runner long-poll (no inbound exposure, no webhook endpoint) and every job
+  # executes in a fresh Linux VM. The vendor image is entirely env-driven: it
+  # exchanges the PAT for a registration token, runs one job (EPHEMERAL),
+  # deregisters and exits, and the nix-apple-container launchd job starts the
+  # next VM. The PAT arrives via --env-file from the sops-rendered
+  # github-runner.env (never in the plist or process args), and
+  # UNSET_CONFIG_VARS scrubs it from the environment before any workflow code
+  # runs. (The native services.github-runners module is unusable here: it
+  # hard-asserts nix.enable, which Determinate Nix keeps false.)
+  services.containerization.containers.gh-runner = {
+    image = "docker.io/myoung34/github-runner:ubuntu-noble";
+    autoStart = true;
+    env = {
+      RUNNER_SCOPE = "org";
+      ORG_NAME = "dryvist";
+      RUNNER_NAME = hostConfig.hostName;
+      LABELS = lib.concatStringsSep "," [
+        hostConfig.hostName
+        "apple-container"
+        "mlx"
+      ];
+      # Restricted org runner group scoped to selected repos (created in the
+      # dryvist org settings during bring-up; registration fails safe until then).
+      RUNNER_GROUP = "llm-runners";
+      EPHEMERAL = "true";
+      DISABLE_AUTO_UPDATE = "true";
+      UNSET_CONFIG_VARS = "true";
+    };
+    # Generous caps: jobs are AI coding/review tasks that mostly wait on the
+    # local LLM endpoint; the VM reservation must still leave the wired-memory
+    # budget to MLX.
+    extraArgs = [
+      "--cpus"
+      "6"
+      "--memory"
+      "8g"
+      "--env-file"
+      config.sops.templates."github-runner.env".path
+    ];
   };
 
   # The serving gate runs last: a rebuild bounces dev.mlx-model-server, and this
