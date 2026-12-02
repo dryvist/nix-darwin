@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.39.0](https://github.com/dryvist/nix-darwin/compare/v4.38.0...v4.39.0) (2026-12-02)
+
+
+### Features
+
+* **mac-studio:** run a Hermes agent in an Apple container ([#3399](https://github.com/dryvist/nix-darwin/issues/3399)) ([3deef72](https://github.com/dryvist/nix-darwin/commit/3deef72a59e4ec2bc40ad38701583b1caf3d9ade))
+
 ## [4.38.0](https://github.com/dryvist/nix-darwin/compare/v4.37.0...v4.38.0) (2026-12-01)
 
 
