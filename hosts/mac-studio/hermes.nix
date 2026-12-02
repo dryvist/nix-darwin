@@ -15,11 +15,10 @@ let
   lock = builtins.fromJSON (builtins.readFile ../../flake.lock);
   hermesTag = lock.nodes.${lock.nodes.root.inputs.hermes-agent}.original.ref;
 
-  # macOS gives the first account uid 501 and the staff group gid 20. The image
-  # remaps its own user to these ids, so files it writes stay owned by the host
-  # user.
-  hostUid = "501";
-  staffGid = "20";
+  # The image runs its process as PUID:PGID. 501:20 are the macOS defaults for
+  # the primary account and the staff group, which own the mounted directories.
+  ownerUid = "501";
+  ownerGid = "20";
 in
 {
   services.containerization.containers.hermes = {
@@ -30,8 +29,8 @@ in
       "run"
     ];
     env = {
-      PUID = hostUid;
-      PGID = staffGid;
+      PUID = ownerUid;
+      PGID = ownerGid;
     };
     volumes = [
       "${hermes.hermesHome}:/opt/data"
