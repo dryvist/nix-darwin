@@ -16,14 +16,17 @@ prev.lib.optionalAttrs prev.stdenv.isDarwin {
         owner = "vladkens";
         repo = "macmon";
         tag = "v${finalAttrs.version}";
-        hash = "sha256-TWrT5NG8XW/C7rgKMw06s+Ynsvly6bM1s+ffcV19tgo=";
+        hash = "sha256-wvg83+UO9QbDMKcqx7f5BKKgkFFryAtnqBeOd8IvzcM=";
       };
       cargoDeps = final.rustPlatform.fetchCargoVendor {
         inherit (finalAttrs) src;
-        hash = "sha256-H6CaEsLR1yXtMTU8m30P1nUSG2QidK+IaOwzn6zgRxk=";
+        hash = "sha256-GkRDVcKUa6l5wa9XN/Kq2g71b1i/ygNIzCjb589RWPo=";
       };
-      # The build sandbox cannot see launchd (pid 1), which this test samples.
-      checkFlags = [ "--skip=procs::tests::samples_current_process" ];
+      # The build sandbox cannot see launchd (pid 1), which these tests sample.
+      checkFlags = [
+        "--skip=procs::tests::samples_current_process"
+        "--skip=procs::tests::ps_rows_are_reused_until_the_next_run"
+      ];
     }
   );
 }
