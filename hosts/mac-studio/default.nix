@@ -33,6 +33,7 @@ in
   imports = [
     ../common/default.nix
     ./gh-runner.nix
+    ./hermes.nix
     ./nix-prebuild.nix
   ];
 
