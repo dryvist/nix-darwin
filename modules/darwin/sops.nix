@@ -17,7 +17,6 @@
 # precedent. The llm-gate and the GitHub runner already read OpenBao at runtime.
 
 {
-  config,
   lib,
   hostConfig,
   ...
