@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.41.0](https://github.com/dryvist/nix-darwin/compare/v4.40.1...v4.41.0) (2026-12-03)
+
+
+### Features
+
+* **runner:** read the runner token from an env file ([#3418](https://github.com/dryvist/nix-darwin/issues/3418)) ([5012a00](https://github.com/dryvist/nix-darwin/commit/5012a0009d545befcd03d59c92f2294400d38f7e))
+
 ## [4.40.1](https://github.com/dryvist/nix-darwin/compare/v4.40.0...v4.40.1) (2026-12-03)
 
 

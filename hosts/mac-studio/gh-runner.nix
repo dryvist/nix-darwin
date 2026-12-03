@@ -2,17 +2,22 @@
 #
 # The image registers with the token from --env-file, runs one job
 # (EPHEMERAL), deregisters and exits. The container's launchd job then starts
-# the next VM. UNSET_CONFIG_VARS clears the token from the environment before
-# workflow code runs. services.github-runners is not used because it asserts
-# nix.enable, which Determinate Nix keeps false.
+# the next VM, which re-reads the env file. UNSET_CONFIG_VARS clears the token
+# from the environment before workflow code runs. services.github-runners is
+# not used because it asserts nix.enable, which Determinate Nix keeps false.
+#
+# The env file (ACCESS_TOKEN=...) must exist before the container starts; this
+# module only names the path it reads.
 
 {
-  config,
   hostConfig,
   lib,
   ...
 }:
 
+let
+  userConfig = import ../../lib/user-config.nix;
+in
 {
   services.containerization.containers.gh-runner = {
     image = "docker.io/myoung34/github-runner:ubuntu-noble";
@@ -39,7 +44,7 @@
       "--memory"
       "8g"
       "--env-file"
-      config.sops.templates."github-runner.env".path
+      "${userConfig.user.homeDir}/Library/Application Support/gh-runner/token.env"
     ];
   };
 }
