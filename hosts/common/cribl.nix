@@ -517,6 +517,26 @@ in
               connections:
                 - pipeline: workstation_jobs
                   output: cribl_stream
+            # Apple container launchd job logs: the runtime and one file pair per
+            # container, written by services.containerization directly under
+            # ~/Library/Logs/. depth: 0 keeps discovery out of that directory's
+            # subdirectories, which other inputs read. tailOnly: true reads only
+            # lines written after Edge starts, so earlier files are not backfilled.
+            in_container_logs:
+              type: file
+              disabled: false
+              mode: manual
+              interval: 10
+              path: ${userConfig.user.homeDir}/Library/Logs/
+              depth: 0
+              filenames:
+                - "*/container-*.log"
+                - "*/container-*.err"
+              tailOnly: true
+              sendToRoutes: false
+              connections:
+                - pipeline: workstation_jobs
+                  output: cribl_stream
         ''
         # Appended only where programs.llm-gate is enabled (Studio-only
         # module): other mlx hosts get no input for a path that never exists.
