@@ -66,11 +66,10 @@
     };
   };
 
-  # Hermes agent config, written by upstream's module into hermesHome, which
-  # ./hermes.nix mounts into the Hermes container. Gateway and backend stay
-  # off, so the module adds no launchd agent; the container runs the gateway.
-  # The provider's endpoint and key are environment variables. No environment
-  # is declared here, so the module writes no .env.
+  # Hermes agent config, written by upstream's module into hermesHome. Gateway
+  # and backend stay off, so the module adds no launchd agent. The provider's
+  # endpoint and key are environment variables. No environment is declared
+  # here, so the module writes no .env.
   services.hermes-agent = {
     enable = true;
     workingDirectory = "${config.home.homeDirectory}/hermes-workspace";
