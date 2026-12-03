@@ -84,6 +84,7 @@ let
   ++ lib.optional config.system.clusterLinkPrep.enable "cluster-link-prep.log"
   ++ lib.optionals config.services.cominGitOps.enable [
     "comin-confirmer.log"
+    "comin-token-reload.log"
   ];
   judgeModel = mlxModels.judge or null;
   judgeEnabled = judgeModel != null;

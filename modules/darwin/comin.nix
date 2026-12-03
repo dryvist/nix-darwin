@@ -1,7 +1,9 @@
 # comin GitOps service.
 #
-# comin reads `access_token_path` before each fetch, so a refreshed token reaches the next fetch
-# without a restart.
+# comin reads `access_token_path` once, when it loads its configuration at start. The
+# `comin-token-reload` daemon watches the token's directory and restarts comin when it changes, so a
+# refreshed token reaches the next fetch. It restarts comin at most once per token rewrite, and not
+# while comin is fetching, evaluating, building or deploying; see ./scripts/comin-token-reload.sh.
 #
 # The deploy confirmer stays `manual`. The `comin-confirmer` daemon confirms a waiting generation
 # only when the cluster rebuild gate allows activation; while the host is clustered it confirms
@@ -18,6 +20,19 @@
 
 let
   cfg = config.services.cominGitOps;
+  cominLabel = "com.github.nlewo.comin";
+  tokenReloadPkg = pkgs.writeShellApplication {
+    name = "comin-token-reload";
+    runtimeInputs = [
+      config.services.comin.package
+      pkgs.jq
+    ];
+    runtimeEnv = {
+      COMIN_LABEL = cominLabel;
+      COMIN_TOKEN_PATH = cfg.accessTokenPath;
+    };
+    text = builtins.readFile ./scripts/comin-token-reload.sh;
+  };
   # coreutils first in PATH: the scripts parse hold times with GNU `date -d`.
   confirmerPkg = pkgs.writeShellApplication {
     name = "comin-confirmer";
@@ -113,8 +128,26 @@ in
       ];
       deployConfirmer.mode = "manual";
       # The upstream default group, `users`, does not exist on macOS, so comin's control
-      # server would fail to start. Root clients only: the confirmer runs as root.
+      # server would fail to start. Root clients only: the confirmer and token reload run as root.
       grpc.unix_socket_group = "wheel";
+    };
+
+    launchd.daemons.comin-token-reload.serviceConfig = {
+      Label = "com.nix-darwin.comin-token-reload";
+      # The named trampoline waits for /nix/store before execing this argument vector.
+      ProgramArguments = launchdTrampolineArgs "comin-token-reload" [
+        "/bin/sh"
+        "-c"
+        "/bin/wait4path /nix/store && exec ${lib.getExe tokenReloadPkg}"
+      ];
+      # The directory, not the file: a token written by rename replaces the file's inode.
+      WatchPaths = [ (dirOf cfg.accessTokenPath) ];
+      # Also once when loaded (boot, or a changed plist), so a comin still holding an older
+      # token is restarted without waiting for the next rewrite.
+      RunAtLoad = true;
+      KeepAlive = false;
+      StandardOutPath = "/var/log/comin-token-reload.log";
+      StandardErrorPath = "/var/log/comin-token-reload.log";
     };
 
     launchd.daemons.comin-confirmer.serviceConfig = {
