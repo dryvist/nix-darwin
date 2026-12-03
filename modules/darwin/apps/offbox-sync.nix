@@ -43,10 +43,10 @@ let
 
   jobModule = import ./offbox-sync-job.nix { inherit lib; };
 
-  # `--min-age` is applied to every job: a file still being written (an
+  # `--min-age` applies to rclone jobs: a file still being written (an
   # in-flight video chunk, a half-flushed frame) must not be copied mid-write.
-  # The global floor is not enough on its own for a source that writes one file
-  # over many minutes with idle gaps — see the per-job `minAge` option.
+  # The global floor is not enough on its own for an rclone source that writes
+  # one file over many minutes with idle gaps — see the per-job `minAge` option.
   # The SFTP backend names its host/user/key on the command line. Any other
   # backend is defined entirely by RCLONE_CONFIG_<NAME>_* variables in the env
   # file, so rclone resolves "<name>:" itself and this module needs to know
@@ -75,13 +75,23 @@ let
   # Variables the runner requires before it will do anything. An unset one is a
   # FAILURE, never a skip (see the module header).
   needsEnvSftp = isSftp || lib.any (job: job.sftp == null && jobRemote job == "sftp") cfg.jobs;
+  needsEnvSqlite = lib.any (job: job.engine == "sqlite3_rsync") cfg.jobs;
+  needsEnvRcloneSftpKey = lib.any (
+    job: job.engine == "rclone" && job.sftp == null && jobRemote job == "sftp"
+  ) cfg.jobs;
+  needsEnvSqliteKey = lib.any (job: job.engine == "sqlite3_rsync" && job.sshKeyFile == null) cfg.jobs;
+  needsEnvKey = if needsEnvSqlite then needsEnvRcloneSftpKey || needsEnvSqliteKey else needsEnvSftp;
   requiredVars = [
     "OFFBOX_ROOT"
   ]
-  ++ lib.optionals needsEnvSftp [
+  ++ lib.optionals (needsEnvSftp || needsEnvSqlite) [
     "OFFBOX_HOST"
     "OFFBOX_USER"
+  ]
+  ++ lib.optionals needsEnvKey [
     "OFFBOX_KEY_FILE"
+  ]
+  ++ lib.optionals (needsEnvSftp || needsEnvSqlite) [
     "OFFBOX_KNOWN_HOSTS"
   ];
 
@@ -137,6 +147,14 @@ let
       ++ lib.optional job.keepVersions "--suffix \".\$(date -u +%Y%m%d)\" --suffix-keep-extension"
     );
 
+  sqliteRsyncArgs =
+    job:
+    let
+      keyFile =
+        if job.sshKeyFile != null then lib.escapeShellArg job.sshKeyFile else ''\"$OFFBOX_KEY_FILE\"'';
+    in
+    "${pkgs.sqlite-rsync}/bin/sqlite3_rsync ${lib.escapeShellArg job.source} \"$OFFBOX_USER@$OFFBOX_HOST:$OFFBOX_ROOT/${job.dest}\" --ssh \"ssh -i ${keyFile} -o UserKnownHostsFile=$OFFBOX_KNOWN_HOSTS -o BatchMode=yes\" -v";
+
   runner = pkgs.writeShellScript "offbox-sync" ''
     set -u
     LOG="$HOME/Library/Logs/offbox-sync"
@@ -149,7 +167,7 @@ let
         "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(hostname -s)" "$1" "$2" "$3" "$4" >> "$FACTS"
     }
 
-    # The target vars (OFFBOX_ROOT and, for sftp, OFFBOX_HOST/_USER/_KEY_FILE/
+    # The target vars (OFFBOX_ROOT and, when needed, OFFBOX_HOST/_USER/_KEY_FILE/
     # _KNOWN_HOSTS) arrive already exported: openbao-run fetches them from
     # OpenBao and execs this script, rather than this script reading them from
     # a hand-placed file. NOT skipped when unset — see the module header.
@@ -165,13 +183,25 @@ let
     rc_total=0
     ${lib.concatMapStringsSep "\n" (job: ''
       start=$(date +%s)
-      ${pkgs.rclone}/bin/rclone ${mkJobArgs job} >> "$LOG/${job.name}.log" 2>&1
-      rc=$?
+      ${
+        if job.engine == "sqlite3_rsync" then
+          ''
+            ${sqliteRsyncArgs job} >> "$LOG/${job.name}.log" 2>&1
+            rc=$?
+          ''
+        else
+          ''
+            ${pkgs.rclone}/bin/rclone ${mkJobArgs job} >> "$LOG/${job.name}.log" 2>&1
+            rc=$?
+          ''
+      }
       dur=$(( $(date +%s) - start ))
       if [ "$rc" -eq 0 ]; then
         emit "${job.name}" "ok" "$dur" ""
       else
-        emit "${job.name}" "fail" "$dur" "rclone rc=$rc"
+        emit "${job.name}" "fail" "$dur" "${
+          if job.engine == "sqlite3_rsync" then "sqlite3_rsync" else "rclone"
+        } rc=$rc"
         rc_total=1
       fi
     '') cfg.jobs}
@@ -243,7 +273,7 @@ in
     jobs = lib.mkOption {
       type = lib.types.listOf jobModule;
       default = [ ];
-      description = "Directories to replicate. Inert when empty.";
+      description = "Directories or files to replicate. Inert when empty.";
     };
 
     intervalSeconds = lib.mkOption {
@@ -259,7 +289,7 @@ in
     minAge = lib.mkOption {
       type = lib.types.str;
       default = "2m";
-      description = "Skip files modified more recently than this (avoids copying partial writes).";
+      description = "For rclone jobs, skip files modified more recently than this to avoid copying partial writes.";
     };
 
     transfers = lib.mkOption {
