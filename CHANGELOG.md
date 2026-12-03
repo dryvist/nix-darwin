@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.40.0](https://github.com/dryvist/nix-darwin/compare/v4.39.2...v4.40.0) (2026-12-03)
+
+
+### Features
+
+* **cribl:** collect Apple container job logs ([#3409](https://github.com/dryvist/nix-darwin/issues/3409)) ([0e25455](https://github.com/dryvist/nix-darwin/commit/0e25455fd2be5472224b4261ca01281d02e52d92))
+
+
+### Bug Fixes
+
+* **gh-runner:** declare the runner container without starting it ([ea9e41c](https://github.com/dryvist/nix-darwin/commit/ea9e41c56f80a5fe672458eb627d425a9c9baaeb))
+* **hermes:** stop running Hermes in a container ([8c209c6](https://github.com/dryvist/nix-darwin/commit/8c209c604106af172c0570345d43c4199523b142))
+
 ## [4.39.2](https://github.com/dryvist/nix-darwin/compare/v4.39.1...v4.39.2) (2026-12-02)
 
 
