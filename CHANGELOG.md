@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.42.0](https://github.com/dryvist/nix-darwin/compare/v4.41.2...v4.42.0) (2026-12-03)
+
+
+### Features
+
+* **gh-runner:** start the Studio runner container at login ([#3429](https://github.com/dryvist/nix-darwin/issues/3429)) ([8f41672](https://github.com/dryvist/nix-darwin/commit/8f41672430e80f6525b5a208611d5625faacf8a7))
+
+
+### Bug Fixes
+
+* **container:** restart the runtime agent after activation ([#3428](https://github.com/dryvist/nix-darwin/issues/3428)) ([90bf471](https://github.com/dryvist/nix-darwin/commit/90bf47157a4bb5314c5570ce4bdb170e53059965))
+
 ## [4.41.2](https://github.com/dryvist/nix-darwin/compare/v4.41.1...v4.41.2) (2026-12-03)
 
 
