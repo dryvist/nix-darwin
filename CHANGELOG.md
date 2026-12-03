@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.41.1](https://github.com/dryvist/nix-darwin/compare/v4.41.0...v4.41.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **darwin:** name container launchd agents without the store hash ([#3421](https://github.com/dryvist/nix-darwin/issues/3421)) ([bb8b435](https://github.com/dryvist/nix-darwin/commit/bb8b43563d402d245ea630ca564c5e9223e425d3))
+
 ## [4.41.0](https://github.com/dryvist/nix-darwin/compare/v4.40.1...v4.41.0) (2026-12-03)
 
 
