@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.41.2](https://github.com/dryvist/nix-darwin/compare/v4.41.1...v4.41.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **mac-studio:** stop copying app bundles on the Studio ([#3425](https://github.com/dryvist/nix-darwin/issues/3425)) ([e81a81d](https://github.com/dryvist/nix-darwin/commit/e81a81ddf518adaa5ff4846e3bee38ae9cc50203))
+
 ## [4.41.1](https://github.com/dryvist/nix-darwin/compare/v4.41.0...v4.41.1) (2026-12-03)
 
 

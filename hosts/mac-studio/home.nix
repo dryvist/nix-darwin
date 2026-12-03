@@ -24,6 +24,11 @@
   # -currentHost`, as this user, no activation script needed).
   targets.darwin.currentHostDefaults."com.apple.screensaver".idleTime = 0;
 
+  # comin activates this host unattended, without the App Management
+  # permission that copying notarized app bundles needs, so home-manager
+  # would abort every deploy. A headless server needs no TCC-stable app paths.
+  targets.darwin.copyApps.enable = lib.mkForce false;
+
   # This host's transcript roots still hold a replica of another host's
   # coding-agent transcripts (from the retired sessionSync). ../common/home.nix enables
   # programs.claudeUsageCollector on every host, so this host's collector
