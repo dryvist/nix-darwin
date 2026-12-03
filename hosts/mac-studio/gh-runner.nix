@@ -21,9 +21,7 @@ in
 {
   services.containerization.containers.gh-runner = {
     image = "docker.io/myoung34/github-runner:ubuntu-noble";
-    # Declared but not started: activation keeps the container and adds no
-    # launchd job for it.
-    autoStart = false;
+    autoStart = true;
     env = {
       RUNNER_SCOPE = "org";
       ORG_NAME = "dryvist";
