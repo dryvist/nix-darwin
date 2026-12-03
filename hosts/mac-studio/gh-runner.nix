@@ -6,8 +6,8 @@
 # from the environment before workflow code runs. services.github-runners is
 # not used because it asserts nix.enable, which Determinate Nix keeps false.
 #
-# The env file (ACCESS_TOKEN=...) is rendered by an OpenBao Agent that the host
-# configuration supplies; this module only names the path it reads.
+# The env file (ACCESS_TOKEN=...) must exist before the container starts; this
+# module only names the path it reads.
 
 {
   hostConfig,
