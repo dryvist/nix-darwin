@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.40.1](https://github.com/dryvist/nix-darwin/compare/v4.40.0...v4.40.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **comin:** use upstream's token reload before each fetch ([#3413](https://github.com/dryvist/nix-darwin/issues/3413)) ([a97fa68](https://github.com/dryvist/nix-darwin/commit/a97fa68e15a4d726a0a00822821ce629078122b5))
+
 ## [4.40.0](https://github.com/dryvist/nix-darwin/compare/v4.39.2...v4.40.0) (2026-12-03)
 
 
