@@ -301,7 +301,22 @@
 
             # Legacy SOPS bridge while remaining consumers move to OpenBao.
             sops-nix.darwinModules.sops
-            nix-apple-container.darwinModules.default
+
+            # The Apple container module, unmodified. Its launchd agents run
+            # bare writeShellScript store files, and macOS names the Login
+            # Items entry after that file, store hash included; building the
+            # same scripts under bin/ makes the entry the script's own name.
+            (
+              { pkgs, ... }@args:
+              import "${nix-apple-container}/module/default.nix" (
+                args
+                // {
+                  pkgs = pkgs // {
+                    writeShellScript = name: text: "${pkgs.writeShellScriptBin name text}/bin/${name}";
+                  };
+                }
+              )
+            )
 
             # GitOps daemon; private host config supplies the deployment remote.
             comin.darwinModules.comin
