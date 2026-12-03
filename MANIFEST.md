@@ -231,7 +231,7 @@ Managed by nix-darwin modules but installed externally (not via nixpkgs or Homeb
 | Cribl Edge | `modules/darwin/apps/cribl-edge.nix` | Log collection agent (installed via .pkg, Nix manages LaunchDaemon + ACLs) |
 | llm-gate (Caddy) | `modules/darwin/llm-gate.nix` | API-only TLS + bearer gate for the LLM API (llm-large tier) on server hosts; sops-rendered Caddyfile |
 | Apple container runtime | `nix-apple-container` input (`services.containerization`) | Apple `container` CLI, kernel and runtime; a launchd job per container |
-| GitHub Actions Runner | `hosts/mac-studio/gh-runner.nix` (`containers.gh-runner`) | Ephemeral org runner in an Apple `container` VM; PAT via sops; stopped |
+| GitHub Actions Runner | `hosts/mac-studio/gh-runner.nix` (`containers.gh-runner`) | Ephemeral org runner in an Apple `container` VM; registration token rendered from OpenBao by an Agent from the host configuration; stopped |
 | macOS VM GitHub Actions Runner | `modules/darwin/apps/macos-vm-runner.nix` | Ephemeral org runner per job in a Tart macOS VM (khoi/sand); root-only App key |
 
 ---

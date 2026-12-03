@@ -518,8 +518,9 @@ in
                   output: cribl_stream
             # Apple container launchd job logs: the runtime and one file pair per
             # container, written by services.containerization directly under
-            # ~/Library/Logs/. depth: 0 keeps discovery out of that directory's
-            # subdirectories, which other inputs read. tailOnly: true reads only
+            # ~/Library/Logs/, plus the OpenBao Agents that feed them. depth: 0
+            # keeps discovery out of that directory's subdirectories, which
+            # other inputs read. tailOnly: true reads only
             # lines written after Edge starts, so earlier files are not backfilled.
             in_container_logs:
               type: file
@@ -531,6 +532,7 @@ in
               filenames:
                 - "*/container-*.log"
                 - "*/container-*.err"
+                - "*/openbao-agent-*.log"
               tailOnly: true
               sendToRoutes: false
               connections:
