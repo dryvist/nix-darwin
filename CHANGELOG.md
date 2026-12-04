@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.43.0](https://github.com/dryvist/nix-darwin/compare/v4.42.1...v4.43.0) (2026-12-04)
+
+
+### Features
+
+* **offbox-sync:** add sqlite3_rsync engine for single-database jobs ([#3424](https://github.com/dryvist/nix-darwin/issues/3424)) ([6e82a4e](https://github.com/dryvist/nix-darwin/commit/6e82a4e8f3c6e638d2aab5dc2e18e803843bbc79))
+
 ## [4.42.1](https://github.com/dryvist/nix-darwin/compare/v4.42.0...v4.42.1) (2026-12-04)
 
 
