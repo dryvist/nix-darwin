@@ -1937,11 +1937,11 @@
         "vct-splunk-cli": "vct-splunk-cli"
       },
       "locked": {
-        "lastModified": 1796393343,
-        "narHash": "sha256-s0jsTOVSI69j7SoNRtf/Mr6o0T69KobCRr+qN3I8fng=",
+        "lastModified": 1796426818,
+        "narHash": "sha256-Tfzi9Nq6n3CP+5nz3fAowCFzs4yspo+rOWR6YXYuCeo=",
         "owner": "dryvist",
         "repo": "nix-ai",
-        "rev": "73c3316dcdccd49ef21cbbb31adc1bb3d1380a15",
+        "rev": "896f0260d8165ed8632f8934176d7e487451338e",
         "type": "github"
       },
       "original": {
