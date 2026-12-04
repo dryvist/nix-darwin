@@ -21,7 +21,10 @@ in
 {
   services.containerization.containers.gh-runner = {
     image = "docker.io/myoung34/github-runner:ubuntu-noble";
-    autoStart = true;
+    # An auto-started container makes activation pull its image with the
+    # container CLI, which cannot reach the user's runtime when the host
+    # activates unattended, so the pull fails and activation aborts.
+    autoStart = false;
     env = {
       RUNNER_SCOPE = "org";
       ORG_NAME = "dryvist";
