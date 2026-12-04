@@ -18,6 +18,7 @@
   # text-to-speech residents decode four. nix-ai derives each worker's decode
   # flags, LiteLLM admission and request timeouts from these numbers.
   modelConcurrency = {
+    # Archived model (operator, 2026-12-03): do not add new uses. It stays the backend of the roles that select it today.
     inkling-2-mini = 2;
     gemma-4-12b = 4;
     qwen3-asr-1-7b = 4;
