@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.42.1](https://github.com/dryvist/nix-darwin/compare/v4.42.0...v4.42.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **gh-runner:** keep the Studio runner container stopped ([#3432](https://github.com/dryvist/nix-darwin/issues/3432)) ([ec0f8be](https://github.com/dryvist/nix-darwin/commit/ec0f8beb0d242534f8894e29f88ba5b2e4edebba))
+
 ## [4.42.0](https://github.com/dryvist/nix-darwin/compare/v4.41.2...v4.42.0) (2026-12-03)
 
 
