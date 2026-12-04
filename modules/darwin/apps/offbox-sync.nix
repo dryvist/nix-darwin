@@ -43,10 +43,12 @@ let
 
   jobModule = import ./offbox-sync-job.nix { inherit lib; };
 
-  # `--min-age` is applied to every job: a file still being written (an
+  options = import ./offbox-sync-options.nix { inherit lib jobModule; };
+
+  # `--min-age` applies to rclone jobs: a file still being written (an
   # in-flight video chunk, a half-flushed frame) must not be copied mid-write.
-  # The global floor is not enough on its own for a source that writes one file
-  # over many minutes with idle gaps — see the per-job `minAge` option.
+  # The global floor is not enough on its own for an rclone source that writes
+  # one file over many minutes with idle gaps — see the per-job `minAge` option.
   # The SFTP backend names its host/user/key on the command line. Any other
   # backend is defined entirely by RCLONE_CONFIG_<NAME>_* variables in the env
   # file, so rclone resolves "<name>:" itself and this module needs to know
@@ -75,13 +77,23 @@ let
   # Variables the runner requires before it will do anything. An unset one is a
   # FAILURE, never a skip (see the module header).
   needsEnvSftp = isSftp || lib.any (job: job.sftp == null && jobRemote job == "sftp") cfg.jobs;
+  needsEnvSqlite = lib.any (job: job.engine == "sqlite3_rsync") cfg.jobs;
+  needsEnvRcloneSftpKey = lib.any (
+    job: job.engine == "rclone" && job.sftp == null && jobRemote job == "sftp"
+  ) cfg.jobs;
+  needsEnvSqliteKey = lib.any (job: job.engine == "sqlite3_rsync" && job.sshKeyFile == null) cfg.jobs;
+  needsEnvKey = if needsEnvSqlite then needsEnvRcloneSftpKey || needsEnvSqliteKey else needsEnvSftp;
   requiredVars = [
     "OFFBOX_ROOT"
   ]
-  ++ lib.optionals needsEnvSftp [
+  ++ lib.optionals (needsEnvSftp || needsEnvSqlite) [
     "OFFBOX_HOST"
     "OFFBOX_USER"
+  ]
+  ++ lib.optionals needsEnvKey [
     "OFFBOX_KEY_FILE"
+  ]
+  ++ lib.optionals (needsEnvSftp || needsEnvSqlite) [
     "OFFBOX_KNOWN_HOSTS"
   ];
 
@@ -137,6 +149,14 @@ let
       ++ lib.optional job.keepVersions "--suffix \".\$(date -u +%Y%m%d)\" --suffix-keep-extension"
     );
 
+  sqliteRsyncArgs =
+    job:
+    let
+      keyFile =
+        if job.sshKeyFile != null then lib.escapeShellArg job.sshKeyFile else ''\"$OFFBOX_KEY_FILE\"'';
+    in
+    "${pkgs.sqlite-rsync}/bin/sqlite3_rsync ${lib.escapeShellArg job.source} \"$OFFBOX_USER@$OFFBOX_HOST:$OFFBOX_ROOT/${job.dest}\" --ssh \"ssh -i ${keyFile} -o UserKnownHostsFile=$OFFBOX_KNOWN_HOSTS -o BatchMode=yes\" -v";
+
   runner = pkgs.writeShellScript "offbox-sync" ''
     set -u
     LOG="$HOME/Library/Logs/offbox-sync"
@@ -149,7 +169,7 @@ let
         "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(hostname -s)" "$1" "$2" "$3" "$4" >> "$FACTS"
     }
 
-    # The target vars (OFFBOX_ROOT and, for sftp, OFFBOX_HOST/_USER/_KEY_FILE/
+    # The target vars (OFFBOX_ROOT and, when needed, OFFBOX_HOST/_USER/_KEY_FILE/
     # _KNOWN_HOSTS) arrive already exported: openbao-run fetches them from
     # OpenBao and execs this script, rather than this script reading them from
     # a hand-placed file. NOT skipped when unset — see the module header.
@@ -165,13 +185,25 @@ let
     rc_total=0
     ${lib.concatMapStringsSep "\n" (job: ''
       start=$(date +%s)
-      ${pkgs.rclone}/bin/rclone ${mkJobArgs job} >> "$LOG/${job.name}.log" 2>&1
-      rc=$?
+      ${
+        if job.engine == "sqlite3_rsync" then
+          ''
+            ${sqliteRsyncArgs job} >> "$LOG/${job.name}.log" 2>&1
+            rc=$?
+          ''
+        else
+          ''
+            ${pkgs.rclone}/bin/rclone ${mkJobArgs job} >> "$LOG/${job.name}.log" 2>&1
+            rc=$?
+          ''
+      }
       dur=$(( $(date +%s) - start ))
       if [ "$rc" -eq 0 ]; then
         emit "${job.name}" "ok" "$dur" ""
       else
-        emit "${job.name}" "fail" "$dur" "rclone rc=$rc"
+        emit "${job.name}" "fail" "$dur" "${
+          if job.engine == "sqlite3_rsync" then "sqlite3_rsync" else "rclone"
+        } rc=$rc"
         rc_total=1
       fi
     '') cfg.jobs}
@@ -180,100 +212,7 @@ let
   '';
 in
 {
-  options.programs.offboxSync = {
-    enable = lib.mkEnableOption "one-way off-box replication of local data directories";
-
-    user = lib.mkOption {
-      type = lib.types.str;
-      description = "User whose LaunchAgent domain the job runs in.";
-    };
-
-    remote = lib.mkOption {
-      type = lib.types.str;
-      default = "sftp";
-      example = "archive";
-      description = ''
-        Which rclone remote to copy into. "sftp" (the default) keeps the
-        original on-the-fly SFTP behaviour, taking host, user, key and
-        known_hosts from the target document.
-
-        Any other value is treated as the NAME of a remote the target document
-        defines through RCLONE_CONFIG_<NAME>_* variables, so the provider,
-        endpoint, bucket and keys stay out of the Nix store and out of this
-        repo. Point it at a crypt remote wrapping the real one when the source
-        is sensitive — file contents and names are then encrypted before they
-        leave the machine, and neither the object store nor anything it
-        replicates to holds plaintext.
-      '';
-    };
-
-    secretsPath = lib.mkOption {
-      type = lib.types.str;
-      default = "platform/object-storage/offbox-sync";
-      description = ''
-        KV v2 path (mount-relative) of the OpenBao document holding
-        OFFBOX_HOST, OFFBOX_USER, OFFBOX_KEY_FILE, OFFBOX_ROOT and
-        OFFBOX_KNOWN_HOSTS as its keys. Fetched whole via `openbao-run
-        --secrets` at each run and exported into the runner's environment —
-        the target's hostname never reaches the Nix store or this repo.
-      '';
-    };
-
-    domain = lib.mkOption {
-      type = lib.types.str;
-      default = "local-cloud";
-      description = ''
-        OpenBao AppRole domain that may read `secretsPath`. openbao-run reads
-        its pair from <DOMAIN>_VAULT_ROLE_ID/_SECRET_ID in the environment,
-        which `launchPrefix` provides at each run.
-      '';
-    };
-
-    launchPrefix = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-      description = ''
-        Command words run before the launcher; they must put the domain's
-        <DOMAIN>_VAULT_ROLE_ID/_SECRET_ID into the environment and exec the
-        rest of the command line. Empty: the agent's own environment must
-        already carry them.
-      '';
-    };
-
-    jobs = lib.mkOption {
-      type = lib.types.listOf jobModule;
-      default = [ ];
-      description = "Directories to replicate. Inert when empty.";
-    };
-
-    intervalSeconds = lib.mkOption {
-      type = lib.types.int;
-      default = 300;
-      description = ''
-        How often to run. 300 s is the practical floor for a large tree over
-        wifi and sets the RPO for new data; sub-minute buys nothing here
-        because per-file round-trips, not bandwidth, are the constraint.
-      '';
-    };
-
-    minAge = lib.mkOption {
-      type = lib.types.str;
-      default = "2m";
-      description = "Skip files modified more recently than this (avoids copying partial writes).";
-    };
-
-    transfers = lib.mkOption {
-      type = lib.types.int;
-      default = 8;
-      description = "Parallel transfers; also used for --sftp-concurrency.";
-    };
-
-    checkers = lib.mkOption {
-      type = lib.types.int;
-      default = 16;
-      description = "Parallel existence checks.";
-    };
-  };
+  options.programs.offboxSync = options;
 
   config = lib.mkIf cfg.enable {
     assertions = map (job: {
