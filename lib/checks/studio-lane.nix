@@ -17,7 +17,7 @@ let
     lib.attrNames (lib.filterAttrs (_: selection: !selection.enable) mlx.catalog)
   );
   roleModels = lib.attrValues home.services.aiStack.models;
-  qwenId = mlx.roleMap.models.qwen38-27b.id;
+  qwenId = mlx.roleMap.models.qwen4-35b-a3b-mlx.id;
   mimoId = mlx.roleMap.models.mimo-9b.id;
   args = studio.config.launchd.user.agents.llm-gate.serviceConfig.ProgramArguments;
   findArgValue =
@@ -29,7 +29,7 @@ let
     else
       findArgValue flag (builtins.tail values);
   caddyfile = findArgValue "--config" args;
-  # The Qwen resident runs under mlx-model-server; MiMo has its own static agent.
+  # The Qwen resident runs oMLX under mlx-model-server; MiMo has its own static agent.
   qwenServerArgs = home.launchd.agents.mlx-model-server.config.ProgramArguments;
   mimoServerArgs = home.launchd.agents.mlx-static-resident-mimo-9b.config.ProgramArguments;
   sourceListProbe = studio.extendModules {
@@ -52,7 +52,7 @@ in
 assert
   enabledCatalogKeys == [
     "mimo-9b"
-    "qwen38-27b"
+    "qwen4-35b-a3b-mlx"
   ];
 assert lib.all (key: enabledCatalog.${key}.class == "resident") enabledCatalogKeys;
 assert mlx.models == { };
@@ -69,13 +69,14 @@ assert builtins.all (
   )
 ) roleModels;
 assert gate.apiPort == 11434;
-assert findArgValue "--model" qwenServerArgs == qwenId;
+assert findArgValue "--preflight-model-id" qwenServerArgs == qwenId;
+assert findArgValue "--max-concurrent-requests" qwenServerArgs == "4";
 assert toString gate.apiUpstreamPort == findArgValue "--port" qwenServerArgs;
 assert toString gate.apiUpstreamPort != findArgValue "--port" mimoServerArgs;
 assert gate.apiMaxUpstreamConnections == 2;
 assert mlx.memoryHardLimitGb == 32;
 assert mlx.maxResidentWorkers == 2;
-assert mlx.modelConcurrencyLimits.${qwenId} == 1;
+assert mlx.modelConcurrencyLimits.${qwenId} == 4;
 assert mlx.modelConcurrencyLimits.${mimoId} == 1;
 assert mlx.modelAdmissionLimits.${qwenId} == gate.apiMaxUpstreamConnections;
 assert mlx.modelAdmissionLimits.${mimoId} == gate.apiMaxUpstreamConnections;

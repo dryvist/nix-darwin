@@ -44,7 +44,7 @@
         admissionLimit = osConfig.programs.llm-gate.apiMaxUpstreamConnections;
       in
       {
-        ${roleModels.qwen38-27b.id} = admissionLimit;
+        ${roleModels.qwen4-35b-a3b-mlx.id} = admissionLimit;
         ${roleModels.mimo-9b.id} = admissionLimit;
       };
 
@@ -86,8 +86,7 @@
       };
       model = {
         provider = "custom:llm-large";
-        # Archived model: do not add new uses.
-        default = config.programs.mlx.roleMap.models.qwen38-27b.id;
+        default = config.programs.mlx.roleMap.models.qwen4-35b-a3b-mlx.id;
       };
     };
   };

@@ -29,11 +29,9 @@ The `server` class keeps two resident workers and one swap model:
 
 | Model | Class | Concurrency | Roles |
 | --- | --- | --- | --- |
-| Qwen3.8-27B-4bit | resident | 1 (dense) | best, default, coding, long |
+| Qwen4-35B-A3B-oQ6e-mtp | resident | 4 | best, default, coding, long |
 | MiMo-9B-OptiQ-4bit | resident | 2 | fast, cheap, small, judge, recorder |
 | Unlimited-OCR | swap | 1 | ocr |
-
-Qwen3.8 is archived: do not add new uses.
 
 Only this class holds the OCR swap. The registry (`services.aiStack.models`)
 carries exactly the roles the map assigns to the class, so the eval-time
@@ -63,9 +61,8 @@ instead of adding throughput. Memory was never the binding constraint.
 The published inventory keeps the MLX ceiling in `serving.mlx_llm_concurrency`,
 separate from the active GPU profile's `serving.llm_concurrency`.
 
-Hybrid attention only grows a KV cache on `full_attention` layers; the dense 27B
-(64 layers, `full_attention_interval=4`, `kvHeads=4`, `headDim=256`) costs
-`2 x 16 x 4 x 256 x 2 B = 64 KiB` per token.
+Qwen4's attention and KV-cache behavior comes from the catalog. Do not reuse
+the previous dense 27B KV estimate for this model.
 
 `maxResidentWorkers` counts workers, not in-flight requests. A request beyond a
 model's concurrency is parked or 429'd by llama-swap's scheduler, never reaching
