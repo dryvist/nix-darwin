@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.43.1](https://github.com/dryvist/nix-darwin/compare/v4.43.0...v4.43.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **hosts:** shorten the archived-model markers ([#3438](https://github.com/dryvist/nix-darwin/issues/3438)) ([40bf5b3](https://github.com/dryvist/nix-darwin/commit/40bf5b3d7b4d69bc88a630af6d70a537e7b93e05))
+* shorten the archived-model markers to the policy alone ([40bf5b3](https://github.com/dryvist/nix-darwin/commit/40bf5b3d7b4d69bc88a630af6d70a537e7b93e05))
+
 ## [4.43.0](https://github.com/dryvist/nix-darwin/compare/v4.42.1...v4.43.0) (2026-12-04)
 
 
