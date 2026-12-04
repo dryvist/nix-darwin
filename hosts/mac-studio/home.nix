@@ -86,7 +86,7 @@
       };
       model = {
         provider = "custom:llm-large";
-        # Archived model (operator, 2026-12-03): do not add new uses. It stays the backend of the roles that select it today.
+        # Archived model: do not add new uses.
         default = config.programs.mlx.roleMap.models.qwen38-27b.id;
       };
     };
