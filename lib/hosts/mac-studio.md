@@ -33,6 +33,8 @@ The `server` class keeps two resident workers and one swap model:
 | MiMo-9B-OptiQ-4bit | resident | 2 | fast, cheap, small, judge, recorder |
 | Unlimited-OCR | swap | 1 | ocr |
 
+Qwen3.8 is archived: do not add new uses.
+
 Only this class holds the OCR swap. The registry (`services.aiStack.models`)
 carries exactly the roles the map assigns to the class, so the eval-time
 assertion that every registry role compiles into a llama-swap alias is checked

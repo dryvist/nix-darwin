@@ -86,6 +86,7 @@
       };
       model = {
         provider = "custom:llm-large";
+        # Archived model: do not add new uses.
         default = config.programs.mlx.roleMap.models.qwen38-27b.id;
       };
     };
