@@ -42,16 +42,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1796355794,
-        "narHash": "sha256-kOspHfQ/p56falPBqG7GmNGmjEBSxtgBdy0mYNCtNpw=",
+        "lastModified": 1796447358,
+        "narHash": "sha256-BXwGerX7qKZFTuoTGqHYTk9tA3d3y/aA7XSOaXO7MLk=",
         "owner": "jpe-ai-agents",
         "repo": "ai-llm-prompts",
-        "rev": "d52be22dc7ff2c975267f95e838b5aea578df9ad",
+        "rev": "2fad7f688eb959d08ec57ad5f9b2854219cc70a9",
         "type": "github"
       },
       "original": {
         "owner": "jpe-ai-agents",
-        "ref": "v1",
         "repo": "ai-llm-prompts",
         "type": "github"
       }
@@ -1528,16 +1527,15 @@
     "homelab-contracts": {
       "flake": false,
       "locked": {
-        "lastModified": 1796411085,
-        "narHash": "sha256-QuLCYBx+9NuTa8CYarD2brarf7Xo8pmD4Oon4oQjylQ=",
+        "lastModified": 1796427573,
+        "narHash": "sha256-i8pqPFirT0iEH7B67Mo369xl5Fh/Z4ZG4zp0dH0RnuE=",
         "owner": "jpe-ansible",
         "repo": "homelab-contracts",
-        "rev": "9ff15d0d94de82cff83e12330bb5434b2721b668",
+        "rev": "f6e4ebba06d57708a8ca05b9424b5e7ba1f7be45",
         "type": "github"
       },
       "original": {
         "owner": "jpe-ansible",
-        "ref": "v5",
         "repo": "homelab-contracts",
         "type": "github"
       }
