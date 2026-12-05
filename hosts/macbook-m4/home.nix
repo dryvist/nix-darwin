@@ -22,8 +22,8 @@
 
   # Open local-LLM fallback harness (Crush / MiMoCode / Goose). Workstation-only:
   # flake.nix imports the module on macbook-m4 alone. The runtime bearer token
-  # OPENAI_API_KEY is exported from the automation keychain in ../common/home.nix
-  # (alongside HF_TOKEN etc.), so this host only names the endpoint.
+  # OPENAI_API_KEY is exported from the automation keychain in ../common/home.nix.
+  # The Hugging Face token is injected from OpenBao only when its wrapper runs.
   #
   # The router is an internal service, so its FQDN composes from
   # userConfig.internalDomain. Composing it from the public apex instead yields
