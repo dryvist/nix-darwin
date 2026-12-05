@@ -134,7 +134,8 @@ jobs:
 
   # Full-build placement: only a commit that has landed on main runs the
   # macOS build. Every PR, including promotion PRs and lockfile updates, uses
-  # Nix Validate; ci-nix.yml also validates develop pushes.
+  # Nix Validate; ci-nix.yml also validates develop pushes. The build needs no
+  # change filter: on a push the shared gate reports every category as changed.
   nix-build:
     name: Nix Build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
