@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.44.1](https://github.com/dryvist/nix-darwin/compare/v4.44.0...v4.44.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** update the nix-ai input on v8 ([#3452](https://github.com/dryvist/nix-darwin/issues/3452)) ([daf64e8](https://github.com/dryvist/nix-darwin/commit/daf64e8993743ddf9d9aca7b41d4484b8a5a4a90))
+* **deps:** update the nix-ai input to v8.62.3 ([daf64e8](https://github.com/dryvist/nix-darwin/commit/daf64e8993743ddf9d9aca7b41d4484b8a5a4a90))
+
 ## [4.44.0](https://github.com/dryvist/nix-darwin/compare/v4.43.1...v4.44.0) (2026-12-04)
 
 
