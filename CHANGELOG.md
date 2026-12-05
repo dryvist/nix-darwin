@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.45.0](https://github.com/dryvist/nix-darwin/compare/v4.44.2...v4.45.0) (2026-12-05)
+
+
+### Features
+
+* **shell:** read the Hugging Face token from OpenBao ([#3460](https://github.com/dryvist/nix-darwin/issues/3460)) ([0f702c6](https://github.com/dryvist/nix-darwin/commit/0f702c689cbcffdcc7ccb71e782553bf1543259a))
+
 ## [4.44.2](https://github.com/dryvist/nix-darwin/compare/v4.44.1...v4.44.2) (2026-12-05)
 
 
