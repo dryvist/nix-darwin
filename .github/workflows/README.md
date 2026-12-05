@@ -24,37 +24,22 @@ CI/CD workflows for this nix-darwin configuration repository.
 ├─────────────────────────┤     ├─────────────────────────┤
 │ • Detects file changes  │     │ ci-nix.yml              │
 │ • Calls reusable flows  │     │ ci-validate.yml         │
-│ • Merge Gate aggregates │     │ ci-markdownlint.yml     │
+│ • Job `gate` reports    │     │ ci-markdownlint.yml     │
 └─────────────────────────┘     │ ci-file-length.yml      │
                                 └─────────────────────────┘
 ```
 
-## Merge Gatekeeper Framework
+## CI Gate
 
-### The Problem
+`ci-gate.yml` is the one pull-request workflow that decides a merge:
 
-GitHub branch protection only supports "always required" OR "not required" checks.
-When path-filtered workflows don't run, the check stays "pending" forever, blocking auto-merge.
+1. It runs on every pull request, with no path filter at workflow level.
+2. Job `changes` detects which file categories changed.
+3. Repo-local checks run only when their `if:` condition holds.
+4. Job `gate` calls the shared gate in `JacobPEvans/.github` and needs the repo-local checks.
+   It runs when none of them failed or was cancelled.
 
-### The Solution: CI Gate
-
-The `ci-gate.yml` workflow implements the **Merge Gatekeeper Pattern**:
-
-1. **Always triggers** on all PRs (no path filters at workflow level)
-2. **Detects changes** using `dorny/paths-filter` to categorize modified files
-3. **Calls reusable workflows** conditionally based on what changed
-4. **Skipped = Success** - GitHub treats skipped jobs as successful for dependencies
-5. **Merge Gate** - Final job aggregates all results
-
-### Branch Protection Setup
-
-Set **only** `Merge Gate` as a required check:
-
-```text
-Repository Settings → Rules → Rulesets → main
-  → Require status checks to pass
-  → Add: "Merge Gate"
-```
+The one required check is `gate / Merge Gate`. The organization ruleset sets it.
 
 ## Adding New Checks
 
@@ -97,13 +82,9 @@ your-check:
   if: needs.changes.outputs.your-check == 'true'
   uses: ./.github/workflows/_your-check.yml
 
-# Add to gate
+# Add to the needs of the gate job
 gate:
   needs: [..., your-check]
-  steps:
-    - uses: re-actors/alls-green@release/v1
-      with:
-        allowed-skips: ..., your-check
 ```
 
 ### 3. (Optional) Add Standalone Caller
@@ -163,9 +144,9 @@ jobs:
 
 ### Auto-Merge Compatibility
 
-With the Merge Gatekeeper pattern:
+With the CI Gate:
 
 1. Enable auto-merge on PRs
-2. `Merge Gate` always reports a status (pass/fail)
+2. `gate / Merge Gate` reports when no needed job failed or was cancelled
 3. Skipped checks don't block merge
-4. Failed checks correctly block merge
+4. Failed checks block merge
