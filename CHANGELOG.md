@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.45.1](https://github.com/dryvist/nix-darwin/compare/v4.45.0...v4.45.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* follow the prompt catalog major version tag ([#3463](https://github.com/dryvist/nix-darwin/issues/3463)) ([ba4cf1e](https://github.com/dryvist/nix-darwin/commit/ba4cf1ed914d5253210fc841b3c111d950edf0e8))
+* follow the prompt catalog's major version tag ([ba4cf1e](https://github.com/dryvist/nix-darwin/commit/ba4cf1ed914d5253210fc841b3c111d950edf0e8))
+
 ## [4.45.0](https://github.com/dryvist/nix-darwin/compare/v4.44.2...v4.45.0) (2026-12-05)
 
 
