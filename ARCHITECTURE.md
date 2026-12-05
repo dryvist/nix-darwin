@@ -115,7 +115,7 @@ three steps, in order:
    releases only when `develop` is promoted to `main`. The published release
    moves the repo's floating `vN` tag.
 2. **Bump this repo's `flake.lock`.** The bump arrives as a pull request. A
-   patch bump auto-merges after the Merge Gate is green. A minor or major bump
+   patch bump auto-merges after `gate / Merge Gate` is green. A minor or major bump
    waits for a person to merge it.
 3. **Deploy.** The Mac rebuild builds from the merged `flake.lock`.
 

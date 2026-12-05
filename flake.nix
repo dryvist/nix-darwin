@@ -35,7 +35,7 @@
       flake = false;
     };
     ai-llm-prompts = {
-      url = "github:jpe-ai-agents/ai-llm-prompts?ref=v1";
+      url = "github:jpe-ai-agents/ai-llm-prompts";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     claude-code-plugins = {
@@ -51,7 +51,7 @@
     };
 
     homelab-contracts = {
-      url = "github:jpe-ansible/homelab-contracts?ref=v5";
+      url = "github:jpe-ansible/homelab-contracts";
       flake = false;
     };
 

@@ -3,9 +3,9 @@
 # Split out of hosts/common/home.nix for the per-file byte cap. The base zsh
 # config is provided by nix-home (sharedModule); these additions are
 # macOS-specific and merge via the NixOS/home-manager module system. Holds the
-# keychain API-key reads (non-GitHub) and the custom claude/macos launcher
-# sourcing — all Mac-only. GitHub tokens come from the host's git credential
-# helper, not a keychain tier. References only lib, userConfig, and hostConfig; the ./*.zsh
+# per-command API-key wrappers and the custom claude/macos launcher sourcing —
+# all Mac-only. GitHub tokens come from the host's git credential helper, not a
+# keychain tier. References only lib, userConfig, and hostConfig; the ./*.zsh
 # sources resolve from this directory.
 {
   lib,
@@ -68,35 +68,29 @@ in
       _KC_AI_ACCOUNT='${userConfig.keychain.aiAccount}'
       _KC_AI_DB='${userConfig.keychain.aiDb}'
 
-      # --- API Keys (from macOS Keychain) ---
+      # --- Per-command API-key wrappers ---
       # GitHub tokens are deliberately NOT read here — they come from the
       # host's git credential helper.
       #
-      # These keys are NOT exported at shell init — an ambient export leaks
-      # into every child process's environment for the life of the shell.
-      # Instead each key gets a lazy per-command wrapper (mirroring
-      # _with_keychain_doppler below): `with-<key> <cmd> [args...]` reads the
-      # keychain only at call time and scopes the value to that one command.
-      # Values are interpolated at BUILD time (not read from a shell var) so
-      # the functions still work regardless of unset order later in this file.
+      # Context7 and local-LLM API keys are NOT exported at shell init — an
+      # ambient export leaks into every child process for the life of the
+      # shell. Their wrappers read the keychain only at call time and scope
+      # each value to one command.
 
       # Context7 - for context7@claude-plugins-official MCP server
       with-context7-key() {
         CONTEXT7_API_KEY="$(_get_keychain_secret 'CONTEXT7_API_KEY' ${lib.escapeShellArg userConfig.user.name})" "$@"
       }
 
-      # HuggingFace - for huggingface MCP server and hf CLI (model downloads)
+      # HuggingFace - for huggingface MCP server and hf CLI (model downloads).
+      # The host sets HF_TOKEN_SECRET to the OpenBao item selector; the token
+      # is injected only for the command being run.
       with-hf-token() {
-      ${
-        # Server-class hosts are keychain-free for real secrets: HF_TOKEN
-        # comes from the sops-rendered per-machine secret instead (portable
-        # across machines via the committed encrypted file + on-device age
-        # key). Workstations keep the keychain read, byte-identical.
-        if hostConfig.isServer then
-          ''HF_TOKEN="$(cat /run/secrets/HF_TOKEN 2>/dev/null || echo "")" "$@"''
-        else
-          ''HF_TOKEN="$(_get_keychain_secret 'HF_TOKEN' ${lib.escapeShellArg userConfig.keychain.aiAccount} ${lib.escapeShellArg userConfig.keychain.aiDb})" "$@"''
-      }
+        if [[ -z "''${HF_TOKEN_SECRET+x}" ]]; then
+          print -u2 "with-hf-token: HF_TOKEN_SECRET is unset"
+          return 1
+        fi
+        openbao-run --secret "''${HF_TOKEN_SECRET%%:*}:HF_TOKEN=''${HF_TOKEN_SECRET#*:}" -- "$@"
       }
 
       # openHarness local-LLM bearer (workstation only; no server sops fallback).
