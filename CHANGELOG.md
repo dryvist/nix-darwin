@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.44.2](https://github.com/dryvist/nix-darwin/compare/v4.44.1...v4.44.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **mac-studio:** probe the default model in the serving gate ([#3457](https://github.com/dryvist/nix-darwin/issues/3457)) ([da814b2](https://github.com/dryvist/nix-darwin/commit/da814b2f85b170fc08a9427ae725574ef6357096))
+* **overlays:** use the macmon 0.12.2 source and vendor hashes ([#3455](https://github.com/dryvist/nix-darwin/issues/3455)) ([a654fcf](https://github.com/dryvist/nix-darwin/commit/a654fcf26bcc82513e29d64c0937785090254598))
+
 ## [4.44.1](https://github.com/dryvist/nix-darwin/compare/v4.44.0...v4.44.1) (2026-12-05)
 
 
