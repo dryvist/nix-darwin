@@ -51,11 +51,13 @@ DEADLINE_SECS="${SERVING_GATE_DEADLINE:-360}"
 # today, but the hardcoded platform binary is the estate rule and costs nothing.
 CURL=/usr/bin/curl
 
-model="$("$CURL" -sS --max-time 15 "${BASE}/v1/models" 2>/dev/null |
-  jq -r '.data[0].id // empty' 2>/dev/null)"
+# The resident default model, by its server-side name. Probing any other listed
+# model makes the server load it, which can evict the default.
+model="${SERVING_GATE_MODEL:?SERVING_GATE_MODEL must be set by the host configuration}"
 
-if [ -z "${model}" ]; then
-  echo "[serving-gate] WARN: ${BASE}/v1/models returned no model; serving may still be starting" >&2
+if ! "$CURL" -sS --max-time 15 "${BASE}/v1/models" 2>/dev/null |
+  jq -e --arg m "${model}" 'any(.data[]?; .id == $m)' >/dev/null 2>&1; then
+  echo "[serving-gate] WARN: ${BASE}/v1/models does not list ${model}; serving may still be starting" >&2
   exit 0
 fi
 
