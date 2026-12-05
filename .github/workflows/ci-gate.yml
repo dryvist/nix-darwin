@@ -1,11 +1,12 @@
-# CI Gate — thin caller of the org reusable gate, plus the three checks it
+# CI Gate: thin caller of the org reusable gate, plus the three checks it
 # cannot host.
 #
-# Change detection, Nix Validate, Markdown Lint and File Size all run inside
-# JacobPEvans/.github/.github/workflows/_ci-gate.yml@v1. Nix Validate gets its
-# own larger runner through `nix_validate_runner_label`; the doc checks stay on
-# the 2cpu runner. Repo-local jobs gate on `changes` below, which applies the
-# same `nix` and `extra` filters, so they do not wait for the shared gate.
+# Change detection, Nix Validate, Markdown Lint, File Size and the flake.lock
+# age check run inside JacobPEvans/.github/.github/workflows/_ci-gate.yml@v1,
+# called from job `gate`. Nix Validate gets its own larger runner through
+# `nix_validate_runner_label`; the doc checks stay on the 2cpu runner. `gate`
+# needs the repo-local jobs: it runs when none of them failed and reports
+# `gate / Merge Gate`, the one required check.
 #
 # What stays local, and why the shared gate cannot own it:
 #   nix-build              — the macOS system build, on this repo's own
@@ -13,9 +14,6 @@
 #   claude-settings        — validates the rendered Claude settings; keyed on
 #                            the `extra` filter (.claude/** and flake.lock).
 #   llm-concurrency-parity — a cross-repo constant check specific to this repo.
-#
-# The local `Merge Gate` re-aggregates the shared gate plus those three so the
-# required status check context stays exactly "Merge Gate".
 #
 # Fork-PR security guard: nix-darwin is PUBLIC, so `pull_request` from fork
 # branches must not receive a configured runner label. Each runner expression
@@ -46,7 +44,11 @@ jobs:
   # ==========================================================================
   # SHARED GATE — change detection + Nix Validate + Markdown Lint + File Size
   # ==========================================================================
-  shared-gate:
+  gate:
+    needs: [changes, nix-build, claude-settings, llm-concurrency-parity]
+    # Skipped jobs are fine; a failed or cancelled job leaves
+    # `gate / Merge Gate` unreported, which blocks the merge.
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     permissions:
       contents: read
       pull-requests: read
@@ -72,6 +74,8 @@ jobs:
       nix_skip_deps_only: true
       dependency_review: false
       queue_timeout_minutes: 30
+      # 0 turns the flake.lock age check off.
+      flake_lock_max_age_days: ${{ vars.FLAKE_LOCK_FRESH == 'true' && 30 || 0 }}
       runner_label: ${{ github.event.pull_request.head.repo.full_name == github.repository && (vars.CI_RUNNER_LABEL || 'ubuntu-24.04') || 'ubuntu-latest' }}
       nix_validate_runner_label: ${{ github.event.pull_request.head.repo.full_name == github.repository && (vars.CI_RUNNER_LABEL || 'ubuntu-24.04') || 'ubuntu-latest' }}
       filters: |
@@ -130,11 +134,11 @@ jobs:
 
   # Full-build placement: only a commit that has landed on main runs the
   # macOS build. Every PR, including promotion PRs and lockfile updates, uses
-  # Nix Validate; ci-nix.yml also validates develop pushes.
+  # Nix Validate; ci-nix.yml also validates develop pushes. The build needs no
+  # change filter: on a push the shared gate reports every category as changed.
   nix-build:
     name: Nix Build
-    needs: shared-gate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.shared-gate.outputs.nix == 'true'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       # _nix-build.yml's cache step purges superseded entries through the
@@ -143,7 +147,7 @@ jobs:
       # not include actions:write — so without this the whole run dies at graph
       # validation. That failure produces NO check-runs at all, so a PR shows
       # mergeStateStatus CLEAN with no failing check while nothing has run.
-      # The actions:write on the shared-gate job does not cover this one;
+      # The actions:write on job `gate` does not cover this one;
       # permissions are per-job.
       actions: write
     uses: ./.github/workflows/_nix-build.yml
@@ -162,31 +166,3 @@ jobs:
     needs: changes
     if: github.event_name == 'push' || needs.changes.outputs.nix == 'true'
     uses: ./.github/workflows/_llm-concurrency-parity.yml
-
-  flake-lock-fresh:
-    name: Flake Lock Fresh
-    # Off unless the FLAKE_LOCK_FRESH repository variable is 'true'.
-    if: ${{ vars.FLAKE_LOCK_FRESH == 'true' }}
-    permissions:
-      contents: read
-    uses: JacobPEvans/.github/.github/workflows/_flake-lock-fresh.yml@v1
-    with:
-      max_age_days: 30
-
-  # ==========================================================================
-  # MERGE GATE - The ONLY required check in branch protection
-  # ==========================================================================
-  gate:
-    name: Merge Gate
-    needs: [shared-gate, changes, nix-build, claude-settings, llm-concurrency-parity, flake-lock-fresh]
-    if: ${{ !cancelled() }}
-    runs-on: ${{ github.event.pull_request.head.repo.full_name == github.repository && (vars.CI_RUNNER_LABEL || 'ubuntu-24.04') || 'ubuntu-latest' }}
-    timeout-minutes: 5
-    steps:
-      - name: Check all results
-        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # release/v1
-        with:
-          # Each job's own `if:` decides when it runs; a failure always fails
-          # the gate, so every conditional job may be skipped.
-          allowed-skips: nix-build, claude-settings, llm-concurrency-parity, flake-lock-fresh
-          jobs: ${{ toJSON(needs) }}
