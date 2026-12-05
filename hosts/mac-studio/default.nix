@@ -28,6 +28,8 @@ let
   userConfig = import ../../lib/user-config.nix;
   hostAdminUser = "host-admin";
   llmApiUpstreamPort = 11427;
+  mlxCfg = config.home-manager.users.${userConfig.user.name}.programs.mlx;
+  defaultServerModel = mlxCfg.staticResidentContracts.${mlxCfg.defaultModel}.serverModelName;
 in
 {
   imports = [
@@ -231,6 +233,6 @@ in
   # is already done by this point, so a non-zero exit would report a half-applied
   # system without fixing anything.
   system.activationScripts.postActivation.text = lib.mkAfter ''
-    SERVING_GATE_PORT=${toString llmApiUpstreamPort} ${lib.getExe servingGate} || true
+    SERVING_GATE_PORT=${toString llmApiUpstreamPort} SERVING_GATE_MODEL=${lib.escapeShellArg defaultServerModel} ${lib.getExe servingGate} || true
   '';
 }
