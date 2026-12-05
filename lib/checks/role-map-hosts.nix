@@ -72,7 +72,7 @@ let
 
   # A host's own `modelConcurrency` reaches the worker widths nix-ai renders.
   expectedWidths.jevans-mbp = {
-    inkling-2-mini = 2;
+    qwen4-35b-a3b-mlx = 2;
     gemma-4-12b = 4;
     qwen3-asr-1-7b = 4;
     ming-3-0-tts = 4;

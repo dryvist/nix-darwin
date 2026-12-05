@@ -23,10 +23,10 @@ in
   class = "server";
   # Logical roles, catalog selection and per-model concurrency come from the
   # role map by host class (hosts/common/role-map.nix).
-  # The Studio keeps one active sequence per resident model. Its serving gate
-  # separately admits at most one active plus one waiting request.
+  # The Qwen4 resident decodes four sequences; MiMo stays at one. The serving
+  # gate separately admits at most one active plus one waiting request.
   modelConcurrency = {
-    qwen38-27b = singleSequence;
+    qwen4-35b-a3b-mlx = 4;
     mimo-9b = singleSequence;
   };
 
