@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.44.0](https://github.com/dryvist/nix-darwin/compare/v4.43.1...v4.44.0) (2026-12-04)
+
+
+### Features
+
+* **hosts:** serve Qwen4-35B-A3B on the Studio and the MacBook ([#3445](https://github.com/dryvist/nix-darwin/issues/3445)) ([de409a2](https://github.com/dryvist/nix-darwin/commit/de409a2f822f668bc44d4c1241ea1d42064178c9))
+
 ## [4.43.1](https://github.com/dryvist/nix-darwin/compare/v4.43.0...v4.43.1) (2026-12-04)
 
 
